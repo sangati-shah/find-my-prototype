@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.DS_Store
+.claude/
+prototype/.claude/
+# survey responses stay local
+*.csv
