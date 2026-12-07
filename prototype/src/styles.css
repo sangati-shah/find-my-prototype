@@ -1,5 +1,6 @@
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; height: 100%; }
+html, body { overflow-x: hidden; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Helvetica Neue', Arial, sans-serif;
   -webkit-font-smoothing: antialiased; color: #000; background: #E9EBF0;
@@ -32,9 +33,13 @@ input, select { font: inherit; }
 .screen { position: relative; width: 390px; height: 844px; border-radius: 52px; overflow: clip; background: #EEF1E4; }
 
 @media (max-width: 860px) {
-  .page { flex-direction: column; gap: 24px; padding: 20px 12px; }
+  .page { flex-direction: column; gap: 24px; padding: 20px 24px; }
   .side { width: 100%; max-width: 420px; }
-  .phone-wrap { --scale: min(1, calc((100vw - 24px) / 410px)); order: -1; }
+  /* Fit the mock phone to both the width (with side padding) and the visible height of a phone browser. */
+  .phone-wrap { --scale: min(1, calc((100vw - 48px) / 410px), calc((100vh - 40px) / 864px)); order: -1; }
+  @supports (height: 100dvh) {
+    .phone-wrap { --scale: min(1, calc((100vw - 48px) / 410px), calc((100dvh - 40px) / 864px)); }
+  }
 }
 
 /* ---------- status bar ---------- */
@@ -69,7 +74,7 @@ input, select { font: inherit; }
 .sheet.dragging { transition: none; }
 .grabber { height: 22px; display: grid; place-items: center; cursor: grab; touch-action: none; }
 .grabber span { width: 36px; height: 5px; border-radius: 3px; background: #C7C7CC; }
-.sheet-body { overflow-y: auto; overscroll-behavior: contain; transition: height .38s cubic-bezier(.2,.85,.25,1); scrollbar-width: none; }
+.sheet-body { overflow-y: auto; overflow-x: hidden; touch-action: pan-y; overscroll-behavior: contain; transition: height .38s cubic-bezier(.2,.85,.25,1); scrollbar-width: none; }
 .sheet.dragging .sheet-body { transition: none; }
 .sheet-body::-webkit-scrollbar { display: none; }
 .screen-pad { padding: 0 16px 110px; }
