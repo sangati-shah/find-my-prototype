@@ -6,7 +6,9 @@ import { PeopleScreen, PersonScreen, PersonTagsScreen, TagsScreen, TagScreen, Ta
 import * as I from './icons.jsx';
 import { byId } from './logic.js';
 
-const STORE_KEY = 'findmy-proto-v2';
+// sessionStorage: each new tab / participant starts fresh; a reload keeps progress.
+const STORE_KEY = 'findmy-proto-v3';
+const store = (() => { try { return window.sessionStorage; } catch { return null; } })();
 const PHONE_H = 844;
 const DETENTS = { large: 64, medium: 404, small: 700 };
 
@@ -14,7 +16,7 @@ const freshData = () => ({ tags: INITIAL_TAGS, viewed: INITIAL_VIEWED, recentSea
 
 function loadData() {
   try {
-    const raw = localStorage.getItem(STORE_KEY);
+    const raw = store?.getItem(STORE_KEY);
     if (raw) return { ...freshData(), ...JSON.parse(raw) };
   } catch { /* ignore */ }
   return freshData();
@@ -33,7 +35,7 @@ export default function App() {
   const [confirm, setConfirm] = useState(null);
   const [recenterKey, setRecenterKey] = useState(0);
 
-  useEffect(() => { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }, [data]);
+  useEffect(() => { try { store?.setItem(STORE_KEY, JSON.stringify(data)); } catch { /* ignore */ } }, [data]);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2200); return () => clearTimeout(t); }, [toast]);
 
   const { tags } = data;
@@ -78,7 +80,8 @@ export default function App() {
   const filteredPeople = useMemo(() => {
     const q = query.trim().toLowerCase();
     let list = PEOPLE.filter((p) => {
-      if (selectedTags.length && !tags.some((t) => selectedTags.includes(t.id) && t.members.includes(p.id))) return false;
+      // Multiple tags narrow the list (AND): a person must be in every selected tag.
+      if (selectedTags.length && !selectedTags.every((id) => tags.find((t) => t.id === id)?.members.includes(p.id))) return false;
       if (q && !(p.name.toLowerCase().includes(q) || p.city.toLowerCase().includes(q) || (p.transit && p.transit.text.toLowerCase().includes(q)))) return false;
       return true;
     });
@@ -141,7 +144,7 @@ export default function App() {
   const Screen = screens[top.screen];
 
   const reset = () => {
-    localStorage.removeItem(STORE_KEY);
+    try { store?.removeItem(STORE_KEY); } catch { /* ignore */ }
     setData(freshData()); setStack([{ screen: 'people' }]); setSelectedTags([]); setQuery('');
     setSearchFocused(false); setSort('distance'); setDetent('medium');
     setToast('Prototype reset');
@@ -155,14 +158,13 @@ export default function App() {
         <p className="lede">Search, sort, and personal tags with per-tag location sharing, plus live transit status.</p>
         <h3>Try these tasks</h3>
         <ol>
-          <li>Search <b>"San"</b> to find everyone in San Francisco, then open Diya Patel by searching her name.</li>
-          <li>Change the sort to <b>Recently Viewed</b> or <b>Alphabetical</b>.</li>
-          <li>Filter the list to <b>Roommates</b> and <b>CS 6750</b>. Notice the map updates too.</li>
-          <li>Tap the <span className="kbd"><I.Sliders size={13} /></span> button, open <b>Marching Band</b>, and switch your location to <b>Approximate</b> or pause sharing.</li>
-          <li>Open <b>Marcus Lee</b>. He sees only your approximate location. Find out which tag causes that.</li>
-          <li>Create a new <b>Event Tag</b> for a trip and add people to it.</li>
+          <li>You're meeting people in <b>San Francisco</b>. Find out how many of your contacts are there right now.</li>
+          <li>You want to see only your <b>roommates</b> and <b>classmates</b>.</li>
+          <li>You're planning a trip. Create a <b>tag</b> for it, add people to it, and set it to share only your <b>approximate</b> location.</li>
+          <li><b>Marcus Lee</b> can only see your approximate location. Work out why.</li>
+          <li>You want to know how <b>Aiden Brooks</b> is getting around.</li>
         </ol>
-        <p className="hint">Drag the map to look around, and scroll or pinch to zoom. Tap a face on the map to open that person; the arrow button recenters. Drag or tap the sheet handle to resize it. Changes are saved in this browser.</p>
+        <p className="hint">Drag the map to look around, and scroll or pinch to zoom. Tap a face on the map to open that person; the arrow button recenters. Drag or tap the sheet handle to resize it. Changes last until you close this tab, so each participant gets a fresh start in a new tab; Reset puts everything back.</p>
         <button className="reset" onClick={reset}>Reset prototype</button>
       </aside>
 

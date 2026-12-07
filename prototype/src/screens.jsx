@@ -10,6 +10,16 @@ const SORTS = [
   { value: 'alpha', label: 'Alphabetical', icon: I.Alpha },
 ];
 
+const letterGroups = (people) => {
+  const groups = [];
+  for (const p of people) {
+    const l = p.name[0].toUpperCase();
+    if (groups.length && groups[groups.length - 1][0] === l) groups[groups.length - 1][1].push(p);
+    else groups.push([l, [p]]);
+  }
+  return groups;
+};
+
 const firstName = (p) => p.name.split(' ')[0];
 const joinNames = (names, word) => names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} ${word} ${names[names.length - 1]}`;
 
@@ -45,7 +55,7 @@ export function PeopleScreen({ ctx }) {
     const n = filteredPeople.length;
     const parts = [`${n} ${n === 1 ? 'person' : 'people'}`];
     if (q) parts[0] += ` in names or places matching “${q}”`;
-    if (selected.length) parts.push(`tagged ${joinNames(selected.map((t) => t.name), 'or')}`);
+    if (selected.length) parts.push(`tagged ${joinNames(selected.map((t) => t.name), 'and')}`);
     summary = parts.join(' · ');
   }
 
@@ -127,9 +137,21 @@ export function PeopleScreen({ ctx }) {
         </>
       )}
 
-      <ul className="list">
-        {filteredPeople.map((p) => <PersonRow key={p.id} p={p} ctx={ctx} q={q} onClick={() => openPerson(p.id, !!q)} />)}
-      </ul>
+      {sort === 'alpha' ? (
+        // Contacts-style: one section per starting letter
+        letterGroups(filteredPeople).map(([letter, people]) => (
+          <section key={letter} aria-label={letter}>
+            <div className="letter-head">{letter}</div>
+            <ul className="list">
+              {people.map((p) => <PersonRow key={p.id} p={p} ctx={ctx} q={q} onClick={() => openPerson(p.id, !!q)} />)}
+            </ul>
+          </section>
+        ))
+      ) : (
+        <ul className="list">
+          {filteredPeople.map((p) => <PersonRow key={p.id} p={p} ctx={ctx} q={q} onClick={() => openPerson(p.id, !!q)} />)}
+        </ul>
+      )}
       {filteredPeople.length === 0 && (
         <div className="empty">
           <b>No people found</b>
