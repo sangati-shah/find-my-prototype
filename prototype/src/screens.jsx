@@ -248,7 +248,7 @@ export function PersonScreen({ ctx, params }) {
           <span className="sharing-icon">{eff.level === 'paused' ? <I.Pause size={15} sw={2.6} /> : eff.level === 'approximate' ? <I.Target size={15} sw={2.4} /> : <I.Location size={15} sw={2.4} />}</span>
           <div className="row-main">
             <div className="row-title">{levelText.t}</div>
-            <div className="row-sub wrap">{levelText.d}</div>
+            <div className="row-sub wrap">{levelText.d}{eff.transitHidden && ` ${fn} can’t see how you’re traveling.`}</div>
           </div>
         </div>
         {eff.source.length > 0 && eff.source.map((t) => (
@@ -410,7 +410,10 @@ export function TagScreen({ ctx, params }) {
       <div className="group">
         <div className="row"><Segmented value={s.precision} onChange={set('precision')} options={[{ value: 'precise', label: 'Precise' }, { value: 'approximate', label: 'Approximate' }]} /></div>
       </div>
-      <div className="footnote">Precise: they see your exact spot. Approximate: they see your general area (about a mile).</div>
+      <div className="group spaced">
+        <div className="row"><div className="row-main"><div className="row-title sm">Share transit information</div><div className="row-sub">Walking, driving, train and more</div></div><Toggle on={s.shareTransit !== false} onChange={set('shareTransit')} label="Share transit information" /></div>
+      </div>
+      <div className="footnote">Precise: they see your exact spot. Approximate: they see your general area (about a mile). Transit shows how you’re getting around.</div>
 
       <div className="section-label">Notifications</div>
       <div className="group">
@@ -480,6 +483,7 @@ export function NewTagScreen({ ctx, params }) {
   const [event, setEvent] = useState(!!params.event);
   const [ends, setEnds] = useState('Sun, Dec 13');
   const [precision, setPrecision] = useState('precise');
+  const [shareTransit, setShareTransit] = useState(true);
   const ref = useRef(null);
   useEffect(() => { ref.current?.focus(); }, []);
   const valid = name.trim().length > 0;
@@ -488,7 +492,7 @@ export function NewTagScreen({ ctx, params }) {
     if (!valid) return;
     const id = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now().toString(36);
     createTag({ id, name: name.trim(), color, event, ends: event ? ends : undefined,
-      members: params.personId ? [params.personId] : [], settings: { ...defaultTagSettings(), precision } });
+      members: params.personId ? [params.personId] : [], settings: { ...defaultTagSettings(), precision, shareTransit } });
     replaceTop('tag', { id });
   };
 
@@ -519,6 +523,9 @@ export function NewTagScreen({ ctx, params }) {
       <div className="section-label">Your Location</div>
       <div className="group">
         <div className="row"><Segmented value={precision} onChange={setPrecision} options={[{ value: 'precise', label: 'Precise' }, { value: 'approximate', label: 'Approximate' }]} /></div>
+      </div>
+      <div className="group spaced">
+        <div className="row"><div className="row-main"><div className="row-title sm">Share transit information</div><div className="row-sub">Walking, driving, train and more</div></div><Toggle on={shareTransit} onChange={setShareTransit} label="Share transit information" /></div>
       </div>
       <div className="footnote">
         {params.personId ? `${byId[params.personId].name} will be added to this tag. ` : 'You’ll add people next. '}

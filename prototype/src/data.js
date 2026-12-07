@@ -92,6 +92,7 @@ export const ALERT_PLACES = ['Home', 'Gates CS Building', 'Klaus Advanced Comput
 
 export const defaultTagSettings = () => ({
   precision: 'precise', // 'precise' | 'approximate'
+  shareTransit: true,
   notifyArrive: false,
   notifyLeave: false,
   notifyPlace: 'Home',

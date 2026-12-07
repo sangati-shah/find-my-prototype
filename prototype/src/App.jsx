@@ -163,6 +163,7 @@ export default function App() {
           <li>You're planning a trip. Create a <b>tag</b> for it, add people to it, and set it to share only your <b>approximate</b> location.</li>
           <li><b>Marcus Lee</b> can only see your approximate location. Work out why.</li>
           <li>You want to know how <b>Aiden Brooks</b> is getting around.</li>
+          <li>You don't want your <b>Marching Band</b> friends to see how you're traveling. Change that.</li>
         </ol>
         <p className="hint">Drag the map to look around, and scroll or pinch to zoom. Tap a face on the map to open that person; the arrow button recenters. Drag or tap the sheet handle to resize it. Changes last until you close this tab, so each participant gets a fresh start in a new tab; Reset puts everything back.</p>
         <button className="reset" onClick={reset}>Reset prototype</button>
