@@ -159,7 +159,7 @@ export default function App() {
         <h3>Try these tasks</h3>
         <ol>
           <li>You're meeting people in <b>San Francisco</b>. Find out how many of your contacts are there right now.</li>
-          <li>You want to see only your <b>roommates</b> and <b>classmates</b>.</li>
+          <li>You want to see only your <b>roommates</b> and your <b>classmates in CS 6750</b>.</li>
           <li>You're planning a trip. Create a <b>tag</b> for it, add people to it, and set it to share only your <b>approximate</b> location.</li>
           <li><b>Marcus Lee</b> can only see your approximate location. Work out why.</li>
           <li>You want to know how <b>Aiden Brooks</b> is getting around.</li>
